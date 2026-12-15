@@ -62,8 +62,14 @@ def _parse(token: str) -> float | None:
         return None
 
 
+_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+          "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+_WORD_NUMBER = re.compile(r"\b(" + "|".join(_WORDS) + r")\b", re.I)
+
+
 def numbers_in(text: str) -> list[float]:
     found = [_parse(m.group(0)) for m in _NUMBER.finditer(text or "")]
+    found += [float(_WORDS.index(m.group(1).lower())) for m in _WORD_NUMBER.finditer(text or "")]
     return [n for n in found if n is not None]
 
 

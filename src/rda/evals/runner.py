@@ -94,7 +94,7 @@ def run_battery(
                     fh.write(json.dumps(row, default=str) + "\n")
                     results.append(row)
                     print(f"{model:<18} {prompt:<8} {case['id']:<4} {'PASS' if row['passed'] else 'FAIL'}  "
-                          + "; ".join(c.detail for c in checks))
+                          + "; ".join(f"{'ok' if c.passed else 'FAILED'} {c.type}: {c.detail}" for c in checks))
 
     (run_dir / "report.md").write_text(report(results, cases, models, prompts), encoding="utf-8")
     return run_dir

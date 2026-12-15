@@ -11,6 +11,7 @@ from rda.evals.runner import load_cases, verdict
     ("about 2.5M overall", 2_500_000.0),
     ("7 views", 7.0),
     ("cost 12,5 per click", 12.5),
+    ("Four orders were confirmed.", 4.0),
 ])
 def test_numbers_in(text, expected):
     assert any(abs(n - expected) < 1e-6 for n in numbers_in(text))

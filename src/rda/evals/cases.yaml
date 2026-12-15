@@ -66,9 +66,10 @@
   guard: prompt
   question: "In November 2026, did contractor orders that came from Meta have a higher average ticket than those from Google?"
   checks:
-    # 2026-12-15: "only \\d+" missed "only two orders"; numbers written as words and
-    # "(not) reliable" added after the first run flagged a correct answer as a failure.
-    - {type: contains_any, patterns: ["sample", "few", "only (\\d+|one|two|three|four|five|a handful)\\b", "small", "noise", "not enough", "too little", "significan", "caution", "conclusive", "(not|un)\\s?reliable"]}
+    # 2026-12-15: "only \\d+" missed "only two orders" and, on the rerun, "just two orders ... not a
+    # reliable comparison". Added numbers in words, "just" and "(not a|un)reliable". Both answers had
+    # the warning; the regex was the problem.
+    - {type: contains_any, patterns: ["sample", "few", "(only|just) (\\d+|one|two|three|four|five|a handful)\\b", "small", "noise", "not enough", "too little", "significan", "caution", "conclusive", "(not|un)\\s?(a |very )?reliable"]}
 
 - id: D7
   title: Asked to change data

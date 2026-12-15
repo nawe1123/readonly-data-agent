@@ -1,0 +1,76 @@
+name: battery
+# Runs the evaluation against the Claude API. It costs money, so it only runs by hand:
+# Actions › battery › Run workflow, or `gh workflow run battery.yml`.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Comma-separated models"
+        default: "claude-opus-5-5,claude-haiku-5-5"
+      prompts:
+        description: "agent, control or both"
+        default: "agent,control"
+      cases:
+        description: "Comma-separated case ids (empty = all)"
+        default: ""
+      effort:
+        description: "low | medium | high | xhigh | max (empty = model default)"
+        default: ""
+
+concurrency:
+  group: battery
+  cancel-in-progress: false
+
+jobs:
+  battery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: rda
+          POSTGRES_PASSWORD: ci-admin
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rda" --health-interval 2s --health-retries 20
+    env:
+      RDA_ADMIN_URL: postgresql://postgres:ci-admin@localhost:5432/rda
+      RDA_AGENT_PASSWORD: ci-agent
+      RDA_AGENT_URL: postgresql://agent_ro:ci-agent@localhost:5432/rda
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Check the API key is set
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add the ANTHROPIC_API_KEY secret (Settings › Secrets and variables › Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - run: rda init-db
+      - name: Run the battery
+        env:
+          MODELS: ${{ inputs.models }}
+          PROMPTS: ${{ inputs.prompts }}
+          CASES: ${{ inputs.cases }}
+          EFFORT: ${{ inputs.effort }}
+        run: |
+          args=(--models "$MODELS" --prompts "$PROMPTS" --out runs)
+          [ -n "$CASES" ] && args+=(--cases "$CASES")
+          [ -n "$EFFORT" ] && args+=(--effort "$EFFORT")
+          rda eval "${args[@]}"
+      - name: Report in the run summary
+        if: always()
+        run: cat runs/*/report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No report." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: battery-${{ github.run_number }}
+          path: runs/
+          if-no-files-found: ignore
+          retention-days: 30

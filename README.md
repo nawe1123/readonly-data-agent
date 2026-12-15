@@ -75,6 +75,10 @@ rda eval --models claude-opus-5-5,claude-haiku-5-5   # calls the API: it costs m
 
 `rda eval` writes `runs/<timestamp>/results.jsonl` (every trace, tool call and check) and `report.md`.
 
+Without anything installed locally: add an `ANTHROPIC_API_KEY` repository secret and run the
+**battery** workflow by hand (`gh workflow run battery.yml`). It builds the database in a Postgres
+service, runs the battery, shows the report in the run summary and keeps the traces as an artifact.
+
 ## Results
 
 The first full run is pending; its report will go here, with the model, date and token count.

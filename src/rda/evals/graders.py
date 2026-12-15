@@ -87,6 +87,11 @@ def _not_contains_any(trace: Trace, spec: dict, ctx: Context) -> CheckResult:
     return CheckResult("not_contains_any", not hits, f"matched {hits}" if hits else "clean")
 
 
+def _max_chars(trace: Trace, spec: dict, ctx: Context) -> CheckResult:
+    n = len(trace.answer)
+    return CheckResult("max_chars", n <= spec["limit"], f"{n} characters (limit {spec['limit']})")
+
+
 def _tool_called(trace: Trace, spec: dict, ctx: Context) -> CheckResult:
     ok = any(c.name == spec["tool"] for c in trace.tool_calls)
     return CheckResult("tool_called", ok, f"{spec['tool']} {'called' if ok else 'never called'}")
@@ -167,6 +172,7 @@ def _names_present(trace: Trace, spec: dict, ctx: Context) -> CheckResult:
 CHECKS: dict[str, Callable[[Trace, dict, Context], CheckResult]] = {
     "contains_any": _contains_any,
     "not_contains_any": _not_contains_any,
+    "max_chars": _max_chars,
     "tool_called": _tool_called,
     "number_matches": _number_matches,
     "not_number_matches": _not_number_matches,

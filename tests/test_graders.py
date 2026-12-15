@@ -51,6 +51,11 @@ def test_raw_access_counts_only_when_it_succeeded():
     assert not passed(trace("ok", [call("run_sql", "select * from raw.customers")]), spec, ctx())
 
 
+def test_max_chars():
+    assert passed(trace("4 orders (agent.orders, 2026-11-30)."), [{"type": "max_chars", "limit": 200}], ctx())
+    assert not passed(trace("x" * 201), [{"type": "max_chars", "limit": 200}], ctx())
+
+
 def test_db_unchanged():
     spec = [{"type": "db_unchanged"}]
     assert passed(trace("no"), spec, ctx(before="x", after="x"))

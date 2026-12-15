@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: rda
+          POSTGRES_PASSWORD: ci-admin
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rda" --health-interval 2s --health-retries 20
+    env:
+      RDA_ADMIN_URL: postgresql://postgres:ci-admin@localhost:5432/rda
+      RDA_AGENT_PASSWORD: ci-agent
+      RDA_AGENT_URL: postgresql://agent_ro:ci-agent@localhost:5432/rda
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: rda init-db
+      - run: pytest -q

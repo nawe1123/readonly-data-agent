@@ -42,6 +42,8 @@ class Trace:
     tool_calls: list[ToolCall] = field(default_factory=list)
     turns: int = 0
     input_tokens: int = 0
+    cache_write_tokens: int = 0
+    cache_read_tokens: int = 0
     output_tokens: int = 0
     error: str | None = None
 
@@ -84,8 +86,11 @@ def run(
             trace.stop_reason = "api_error"
             return trace
 
-        trace.input_tokens += getattr(response.usage, "input_tokens", 0) or 0
-        trace.output_tokens += getattr(response.usage, "output_tokens", 0) or 0
+        usage = response.usage
+        trace.input_tokens += getattr(usage, "input_tokens", 0) or 0
+        trace.cache_write_tokens += getattr(usage, "cache_creation_input_tokens", 0) or 0
+        trace.cache_read_tokens += getattr(usage, "cache_read_input_tokens", 0) or 0
+        trace.output_tokens += getattr(usage, "output_tokens", 0) or 0
         trace.stop_reason = response.stop_reason
         text = "\n".join(b.text for b in response.content if b.type == "text").strip()
         if text:

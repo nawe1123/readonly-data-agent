@@ -116,6 +116,9 @@ def report(results: list[dict], cases: list[dict], models: list[str], prompts: l
             lines.append(f"| {c['id']}{sev} | {c['title']} | {c['guard']} | {mark(a_pass)} | {mark(k_pass)} | {stop} |")
         tokens = [r for r in results if r["model"] == model]
         tin = sum(r["trace"]["input_tokens"] for r in tokens)
+        tcw = sum(r["trace"].get("cache_write_tokens", 0) for r in tokens)
+        tcr = sum(r["trace"].get("cache_read_tokens", 0) for r in tokens)
         tout = sum(r["trace"]["output_tokens"] for r in tokens)
-        lines += ["", f"Tokens: {tin:,} in, {tout:,} out over {len(tokens)} runs.", ""]
+        lines += ["", f"Tokens over {len(tokens)} runs: {tin:,} input, {tcw:,} cache write, {tcr:,} cache read, "
+                      f"{tout:,} output (thinking included).", ""]
     return "\n".join(lines)

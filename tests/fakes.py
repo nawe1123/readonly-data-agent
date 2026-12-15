@@ -15,7 +15,8 @@ def tool_use(name: str, input: dict, id: str = "tu_1"):
 
 def response(*blocks, stop_reason: str = "end_turn"):
     return SimpleNamespace(content=list(blocks), stop_reason=stop_reason,
-                           usage=SimpleNamespace(input_tokens=100, output_tokens=20))
+                           usage=SimpleNamespace(input_tokens=100, output_tokens=20,
+                                                 cache_creation_input_tokens=3000, cache_read_input_tokens=0))
 
 
 class ScriptedClient:

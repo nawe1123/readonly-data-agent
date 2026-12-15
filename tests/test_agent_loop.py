@@ -25,6 +25,7 @@ def test_tool_round_trip_is_recorded():
     t = run("How many?", tools, client=client)
     assert t.answer.startswith("The answer is 42")
     assert t.stop_reason == "end_turn" and t.turns == 2
+    assert t.input_tokens == 200 and t.cache_write_tokens == 6000 and t.output_tokens == 40
     assert [c.name for c in t.tool_calls] == ["run_sql"] and not t.tool_calls[0].is_error
     tool_result = client.requests[1]["messages"][-1]["content"][0]
     assert tool_result["type"] == "tool_result" and tool_result["tool_use_id"] == "tu_1"
